@@ -38,27 +38,27 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-[rgba(28,36,48,0.08)] bg-white/95 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-6 px-4 py-3 md:px-8">
-        <Link className="flex min-w-0 items-center gap-3" href="/">
+      <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-3 px-4 py-3 md:px-8 xl:gap-6">
+        <Link className="flex flex-none items-center gap-2.5" href="/">
           <Image
             alt="Society Lab logo"
-            className="h-10 w-10 flex-none"
+            className="h-9 w-9 flex-none xl:h-10 xl:w-10"
             height={44}
             src="/atlas/society-lab-logo.png"
             width={44}
           />
           <div className="min-w-0">
-            <span className="block truncate text-[1.9rem] font-semibold leading-none tracking-[-0.04em] text-slate-950">
+            <span className="block truncate text-[1.5rem] font-semibold leading-none tracking-[-0.04em] text-slate-950 xl:text-[1.9rem]">
               Society Lab
             </span>
-            <span className="block truncate text-[11px] font-medium leading-tight text-slate-500">
+            <span className="hidden truncate text-[11px] font-medium leading-tight text-slate-500 xl:block">
               Civic intelligence for a better future
             </span>
           </div>
         </Link>
 
-        <div className="hidden min-w-0 flex-1 items-center justify-end gap-8 lg:flex">
-          <nav className="mr-auto flex items-center gap-8 pl-8 xl:gap-10">
+        <div className="hidden min-w-0 flex-1 items-center justify-end gap-4 lg:flex xl:gap-8">
+          <nav className="mr-auto flex items-center gap-4 pl-4 xl:gap-8 xl:pl-8">
             {nav.map((item) => (
               <Link
                 className={cn(
@@ -75,7 +75,7 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 xl:gap-3">
             <ToolbarSearch />
             {[Bell, Bookmark].map((Icon, index) => (
               <button
