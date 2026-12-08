@@ -58,6 +58,7 @@ type MessagingContextValue = {
   acceptConversation: (conversationId: string) => Promise<void>;
   blockConversation: (conversationId: string) => Promise<void>;
   markRead: (conversationId: string) => Promise<void>;
+  searchUsers: (query: string) => Promise<Contact[]>;
 };
 
 const MessagingContext = createContext<MessagingContextValue | null>(null);
@@ -328,6 +329,24 @@ export function MessagingProvider({ children }: { children: React.ReactNode }) {
     await loadConversations();
   }, [sb, loadConversations]);
 
+  // ── Search users ──────────────────────────────────────────────────────────
+  const searchUsers = useCallback(async (query: string): Promise<Contact[]> => {
+    if (!sb || !query.trim()) return [];
+    const q = query.trim();
+    const { data } = await sb
+      .from("profiles")
+      .select("id, username, full_name, avatar_url")
+      .or(`username.ilike.%${q}%,full_name.ilike.%${q}%`)
+      .neq("id", currentUserId ?? "")
+      .limit(10);
+    return ((data ?? []) as { id: string; username: string | null; full_name: string | null; avatar_url: string | null }[]).map((p) => ({
+      id: p.id,
+      username: p.username,
+      fullName: p.full_name,
+      avatarUrl: p.avatar_url,
+    }));
+  }, [sb, currentUserId]);
+
   // ── Mark read ─────────────────────────────────────────────────────────────
   const markRead = useCallback(async (conversationId: string) => {
     if (!sb || !currentUserId) return;
@@ -360,6 +379,7 @@ export function MessagingProvider({ children }: { children: React.ReactNode }) {
       acceptConversation,
       blockConversation,
       markRead,
+      searchUsers,
     }}>
       {children}
     </MessagingContext.Provider>

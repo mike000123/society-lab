@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
-import { MessageSquare, Search, UserCheck, X } from "lucide-react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { MessageSquare, Search, UserCheck, X, UserPlus } from "lucide-react";
 import { useMessaging, type Contact, type Conversation } from "./MessagingContext";
 import { cn } from "@/lib/utils";
 
@@ -102,8 +102,12 @@ function ContactRow({ contact }: { contact: Contact }) {
 }
 
 export function ContactsPanel() {
-  const { panelOpen, closePanel, contacts, conversations } = useMessaging();
+  const { panelOpen, closePanel, contacts, conversations, openChat, searchUsers } = useMessaging();
   const panelRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<Contact[]>([]);
+  const [searching, setSearching] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Close on outside click
   useEffect(() => {
@@ -117,6 +121,26 @@ export function ContactsPanel() {
     return () => document.removeEventListener("mousedown", handle);
   }, [panelOpen, closePanel]);
 
+  // Debounced search
+  const handleSearch = useCallback((value: string) => {
+    setQuery(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!value.trim()) { setSearchResults([]); setSearching(false); return; }
+    setSearching(true);
+    debounceRef.current = setTimeout(async () => {
+      const results = await searchUsers(value);
+      setSearchResults(results);
+      setSearching(false);
+    }, 300);
+  }, [searchUsers]);
+
+  const handleStartChat = useCallback((contactId: string) => {
+    setQuery("");
+    setSearchResults([]);
+    openChat(contactId);
+  }, [openChat]);
+
+  const isSearching = query.trim().length > 0;
   const pending = conversations.filter((c) => c.status === "pending" && !c.requestedByMe);
   const active = conversations.filter((c) => c.status === "accepted" || (c.status === "pending" && c.requestedByMe));
   const newContacts = contacts.filter((c) => !conversations.some((cv) => cv.otherUser.id === c.id));
@@ -153,63 +177,114 @@ export function ContactsPanel() {
           </button>
         </div>
 
-        {/* Search (visual only for now) */}
+        {/* Search */}
         <div className="px-4 py-3">
           <div className="flex items-center gap-2 rounded-[0.9rem] border border-[rgba(28,36,48,0.08)] bg-slate-50 px-3 py-2">
-            <Search className="h-3.5 w-3.5 text-slate-400" />
-            <span className="text-sm text-slate-400">Search contacts…</span>
+            <Search className="h-3.5 w-3.5 flex-none text-slate-400" />
+            <input
+              className="w-full bg-transparent text-sm text-slate-700 placeholder-slate-400 outline-none"
+              onChange={(e) => handleSearch(e.target.value)}
+              placeholder="Find people by name…"
+              type="text"
+              value={query}
+            />
+            {query && (
+              <button onClick={() => { setQuery(""); setSearchResults([]); }} type="button">
+                <X className="h-3.5 w-3.5 text-slate-400 hover:text-slate-600" />
+              </button>
+            )}
           </div>
         </div>
 
         {/* Scrollable list */}
         <div className="flex-1 overflow-y-auto px-2 pb-6">
 
-          {/* Pending requests */}
-          {pending.length > 0 && (
+          {/* Search results */}
+          {isSearching && (
             <div className="mb-2">
-              <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-500">
-                Requests ({pending.length})
-              </p>
-              {pending.map((conv) => (
-                <ConversationRow conv={conv} key={conv.id} />
-              ))}
-            </div>
-          )}
-
-          {/* Active conversations */}
-          {active.length > 0 && (
-            <div className="mb-2">
-              <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Conversations
-              </p>
-              {active.map((conv) => (
-                <ConversationRow conv={conv} key={conv.id} />
-              ))}
-            </div>
-          )}
-
-          {/* Discoverable contacts */}
-          {newContacts.length > 0 && (
-            <div>
               <p className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                <UserCheck className="h-3 w-3" />
-                Shared learners
+                <UserPlus className="h-3 w-3" />
+                People
               </p>
-              {newContacts.map((contact) => (
-                <ContactRow contact={contact} key={contact.id} />
+              {searching && (
+                <p className="px-3 py-2 text-sm text-slate-400">Searching…</p>
+              )}
+              {!searching && searchResults.length === 0 && (
+                <p className="px-3 py-2 text-sm text-slate-400">No users found.</p>
+              )}
+              {!searching && searchResults.map((contact) => (
+                <button
+                  className="flex w-full items-center gap-3 rounded-[1rem] px-3 py-2.5 text-left transition hover:bg-slate-50"
+                  key={contact.id}
+                  onClick={() => handleStartChat(contact.id)}
+                  type="button"
+                >
+                  <Avatar contact={contact} size={36} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-slate-700">
+                      {contact.fullName ?? contact.username ?? "Member"}
+                    </p>
+                    {contact.username && (
+                      <p className="truncate text-xs text-slate-400">@{contact.username}</p>
+                    )}
+                  </div>
+                  <MessageSquare className="h-4 w-4 flex-none text-slate-300" />
+                </button>
               ))}
             </div>
           )}
 
-          {contacts.length === 0 && conversations.length === 0 && (
-            <div className="mt-12 flex flex-col items-center gap-3 px-6 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
-                <MessageSquare className="h-5 w-5 text-slate-400" />
-              </div>
-              <p className="text-sm text-slate-500">
-                Complete modules or join discussions to discover people to connect with.
-              </p>
-            </div>
+          {/* Normal list (hidden while searching) */}
+          {!isSearching && (
+            <>
+              {/* Pending requests */}
+              {pending.length > 0 && (
+                <div className="mb-2">
+                  <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-500">
+                    Requests ({pending.length})
+                  </p>
+                  {pending.map((conv) => (
+                    <ConversationRow conv={conv} key={conv.id} />
+                  ))}
+                </div>
+              )}
+
+              {/* Active conversations */}
+              {active.length > 0 && (
+                <div className="mb-2">
+                  <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    Conversations
+                  </p>
+                  {active.map((conv) => (
+                    <ConversationRow conv={conv} key={conv.id} />
+                  ))}
+                </div>
+              )}
+
+              {/* Discoverable contacts */}
+              {newContacts.length > 0 && (
+                <div>
+                  <p className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <UserCheck className="h-3 w-3" />
+                    Shared learners
+                  </p>
+                  {newContacts.map((contact) => (
+                    <ContactRow contact={contact} key={contact.id} />
+                  ))}
+                </div>
+              )}
+
+              {contacts.length === 0 && conversations.length === 0 && (
+                <div className="mt-12 flex flex-col items-center gap-3 px-6 text-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
+                    <MessageSquare className="h-5 w-5 text-slate-400" />
+                  </div>
+                  <p className="text-sm text-slate-500">
+                    Search for a person above to start a conversation.
+                  </p>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
