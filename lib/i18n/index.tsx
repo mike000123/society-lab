@@ -100,9 +100,9 @@ const translations = {
   el: {
     // Nav
     nav_learn: "Μάθηση",
-    nav_simulate: "Προσομοίωση",
+    nav_simulate: "Προσομ.",
     nav_discuss: "Συζήτηση",
-    nav_governance: "Διακυβέρνηση",
+    nav_governance: "Διακυβ.",
     nav_map: "Χάρτης",
     nav_study: "Μελέτη",
 

@@ -78,7 +78,7 @@ export function SiteHeader() {
             {nav.map((item) => (
               <Link
                 className={cn(
-                  "relative py-2 text-[15px] font-bold tracking-[-0.01em] transition-colors",
+                  "relative py-2 text-[13px] font-bold tracking-[-0.01em] transition-colors xl:text-[15px]",
                   isActive(item.href)
                     ? "text-[rgb(var(--atlas-primary))] after:absolute after:inset-x-0 after:-bottom-[14px] after:h-0.5 after:rounded-full after:bg-[rgb(var(--atlas-primary))]"
                     : "text-slate-700 hover:text-slate-950",
