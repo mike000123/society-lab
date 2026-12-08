@@ -69,7 +69,6 @@ export function useMessaging() {
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnySupabase = any;
 
 export function MessagingProvider({ children }: { children: React.ReactNode }) {

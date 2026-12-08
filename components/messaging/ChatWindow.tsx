@@ -76,7 +76,7 @@ function PermissionRequest({
       </div>
       {firstMessage && (
         <div className="w-full rounded-[0.9rem] bg-slate-50 px-3 py-3 text-left text-sm text-slate-700">
-          "{firstMessage.content}"
+          &ldquo;{firstMessage.content}&rdquo;
         </div>
       )}
       <div className="flex w-full gap-2">
