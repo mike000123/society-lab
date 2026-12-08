@@ -11,23 +11,39 @@ import { AuthControls } from "@/components/layout/auth-controls";
 import { ToolbarSearch } from "@/components/layout/toolbar-search";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { cn } from "@/lib/utils";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 type NavItem = {
   href: Route;
-  label: string;
+  labelKey: TranslationKey;
 };
 
 const nav: NavItem[] = [
-  { href: "/learn", label: "Learn" },
-  { href: "/simulator", label: "Simulate" },
-  { href: "/discussions", label: "Discuss" },
-  { href: "/governance", label: "Governance" },
-  { href: "/map", label: "Map" },
-  { href: "/study", label: "Study" },
+  { href: "/learn", labelKey: "nav_learn" },
+  { href: "/simulator", labelKey: "nav_simulate" },
+  { href: "/discussions", labelKey: "nav_discuss" },
+  { href: "/governance", labelKey: "nav_governance" },
+  { href: "/map", labelKey: "nav_map" },
+  { href: "/study", labelKey: "nav_study" },
 ];
+
+function LocaleToggle() {
+  const { locale, setLocale } = useI18n();
+  return (
+    <button
+      aria-label="Switch language"
+      className="inline-flex h-8 items-center justify-center rounded-full border border-[rgba(28,36,48,0.12)] px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+      onClick={() => setLocale(locale === "en" ? "el" : "en")}
+      type="button"
+    >
+      {locale === "en" ? "🇬🇷 ΕΛ" : "🇬🇧 EN"}
+    </button>
+  );
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -52,7 +68,7 @@ export function SiteHeader() {
               Society Lab
             </span>
             <span className="hidden truncate text-[11px] font-medium leading-tight text-slate-500 xl:block">
-              Civic intelligence for a better future
+              {t("site_tagline")}
             </span>
           </div>
         </Link>
@@ -70,7 +86,7 @@ export function SiteHeader() {
                 href={item.href}
                 key={item.href}
               >
-                {item.label}
+                {t(item.labelKey)}
               </Link>
             ))}
           </nav>
@@ -87,6 +103,7 @@ export function SiteHeader() {
                 <Icon className="h-5 w-5" />
               </button>
             ))}
+            <LocaleToggle />
             <ThemeToggle compact />
             <AuthControls />
           </div>
@@ -121,7 +138,7 @@ export function SiteHeader() {
                 href={item.href}
                 key={item.href}
               >
-                {item.label}
+                {t(item.labelKey)}
               </Link>
             ))}
             <div className="flex items-center justify-between gap-3 px-1 pt-3">
@@ -129,7 +146,10 @@ export function SiteHeader() {
                 <Bell className="h-4 w-4" />
                 <Bookmark className="h-4 w-4" />
               </div>
-              <ThemeToggle />
+              <div className="flex items-center gap-2">
+                <LocaleToggle />
+                <ThemeToggle />
+              </div>
             </div>
             <div className="pt-2">
               <AuthControls />

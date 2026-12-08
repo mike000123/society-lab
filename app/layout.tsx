@@ -5,6 +5,7 @@ import { MessagingProvider } from "@/components/messaging/MessagingContext";
 import { ContactsPanel } from "@/components/messaging/ContactsPanel";
 import { ChatWindows } from "@/components/messaging/ChatWindow";
 import { FloatingMessagingButton } from "@/components/messaging/FloatingMessagingButton";
+import { I18nProvider } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Society Lab",
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen">
         <div className="grid-overlay fixed inset-0 -z-10 opacity-40" />
+        <I18nProvider>
         <MessagingProvider>
           <SiteHeader />
           <main className="px-4 py-6 md:px-8 lg:py-8">{children}</main>
@@ -30,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ContactsPanel />
           <ChatWindows />
         </MessagingProvider>
+        </I18nProvider>
       </body>
     </html>
   );

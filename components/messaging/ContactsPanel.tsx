@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { MessageSquare, Search, UserCheck, X, UserPlus } from "lucide-react";
 import { useMessaging, type Contact, type Conversation } from "./MessagingContext";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 
 function Avatar({ contact, size = 36 }: { contact: Contact; size?: number }) {
   const initials = (contact.fullName ?? contact.username ?? "?")
@@ -37,6 +38,7 @@ function Avatar({ contact, size = 36 }: { contact: Contact; size?: number }) {
 
 function ConversationRow({ conv }: { conv: Conversation }) {
   const { openChat } = useMessaging();
+  const { t } = useI18n();
   const isPending = conv.status === "pending" && !conv.requestedByMe;
   const isBlocked = conv.status === "blocked";
 
@@ -68,10 +70,10 @@ function ConversationRow({ conv }: { conv: Conversation }) {
           {conv.otherUser.fullName ?? conv.otherUser.username ?? "Member"}
         </p>
         {isPending && (
-          <p className="truncate text-xs text-amber-600">Wants to chat with you</p>
+          <p className="truncate text-xs text-amber-600">{t("msg_wants_to_chat")}</p>
         )}
         {isBlocked && (
-          <p className="truncate text-xs text-slate-400">Blocked</p>
+          <p className="truncate text-xs text-slate-400">{t("msg_blocked")}</p>
         )}
       </div>
     </button>
@@ -80,6 +82,7 @@ function ConversationRow({ conv }: { conv: Conversation }) {
 
 function ContactRow({ contact }: { contact: Contact }) {
   const { openChat, conversations } = useMessaging();
+  const { t } = useI18n();
   const hasConversation = conversations.some((c) => c.otherUser.id === contact.id);
   if (hasConversation) return null; // shown in conversations section instead
 
@@ -94,7 +97,7 @@ function ContactRow({ contact }: { contact: Contact }) {
         <p className="truncate text-sm font-semibold text-slate-700">
           {contact.fullName ?? contact.username ?? "Member"}
         </p>
-        <p className="truncate text-xs text-slate-400">Shared learner</p>
+        <p className="truncate text-xs text-slate-400">{t("msg_shared_learners")}</p>
       </div>
       <MessageSquare className="h-4 w-4 flex-none text-slate-300" />
     </button>
@@ -103,6 +106,7 @@ function ContactRow({ contact }: { contact: Contact }) {
 
 export function ContactsPanel() {
   const { panelOpen, closePanel, contacts, conversations, openChat, searchUsers } = useMessaging();
+  const { t } = useI18n();
   const panelRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Contact[]>([]);
@@ -167,7 +171,7 @@ export function ContactsPanel() {
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[rgba(28,36,48,0.06)] px-4 py-4">
-          <h2 className="text-base font-semibold text-slate-900">Messages</h2>
+          <h2 className="text-base font-semibold text-slate-900">{t("msg_messages")}</h2>
           <button
             className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-slate-100"
             onClick={closePanel}
@@ -184,7 +188,7 @@ export function ContactsPanel() {
             <input
               className="w-full bg-transparent text-sm text-slate-700 placeholder-slate-400 outline-none"
               onChange={(e) => handleSearch(e.target.value)}
-              placeholder="Find people by name…"
+              placeholder={t("msg_search_placeholder")}
               type="text"
               value={query}
             />
@@ -204,13 +208,13 @@ export function ContactsPanel() {
             <div className="mb-2">
               <p className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                 <UserPlus className="h-3 w-3" />
-                People
+                {t("msg_people")}
               </p>
               {searching && (
-                <p className="px-3 py-2 text-sm text-slate-400">Searching…</p>
+                <p className="px-3 py-2 text-sm text-slate-400">{t("msg_searching")}</p>
               )}
               {!searching && searchResults.length === 0 && (
-                <p className="px-3 py-2 text-sm text-slate-400">No users found.</p>
+                <p className="px-3 py-2 text-sm text-slate-400">{t("msg_no_users")}</p>
               )}
               {!searching && searchResults.map((contact) => (
                 <button
@@ -241,7 +245,7 @@ export function ContactsPanel() {
               {pending.length > 0 && (
                 <div className="mb-2">
                   <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-500">
-                    Requests ({pending.length})
+                    {t("msg_requests")} ({pending.length})
                   </p>
                   {pending.map((conv) => (
                     <ConversationRow conv={conv} key={conv.id} />
@@ -253,7 +257,7 @@ export function ContactsPanel() {
               {active.length > 0 && (
                 <div className="mb-2">
                   <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                    Conversations
+                    {t("msg_conversations")}
                   </p>
                   {active.map((conv) => (
                     <ConversationRow conv={conv} key={conv.id} />
@@ -266,7 +270,7 @@ export function ContactsPanel() {
                 <div>
                   <p className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                     <UserCheck className="h-3 w-3" />
-                    Shared learners
+                    {t("msg_shared_learners")}
                   </p>
                   {newContacts.map((contact) => (
                     <ContactRow contact={contact} key={contact.id} />
@@ -280,7 +284,7 @@ export function ContactsPanel() {
                     <MessageSquare className="h-5 w-5 text-slate-400" />
                   </div>
                   <p className="text-sm text-slate-500">
-                    Search for a person above to start a conversation.
+                    {t("msg_no_contacts")}
                   </p>
                 </div>
               )}
