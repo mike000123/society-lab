@@ -42,11 +42,13 @@ alter table direct_conversations enable row level security;
 alter table direct_messages      enable row level security;
 
 -- Conversations: visible to both participants
+drop policy if exists "dm_conv_select" on direct_conversations;
 create policy "dm_conv_select"
   on direct_conversations for select
   using (participant_1_id = auth.uid() or participant_2_id = auth.uid());
 
 -- Conversations: only the requester can open a new one
+drop policy if exists "dm_conv_insert" on direct_conversations;
 create policy "dm_conv_insert"
   on direct_conversations for insert
   with check (
@@ -55,6 +57,7 @@ create policy "dm_conv_insert"
   );
 
 -- Conversations: only the *recipient* can flip status (accept / block)
+drop policy if exists "dm_conv_update" on direct_conversations;
 create policy "dm_conv_update"
   on direct_conversations for update
   using (
@@ -65,6 +68,7 @@ create policy "dm_conv_update"
 
 -- Messages: both participants can read once a conversation exists
 -- (pending conversations expose all messages so the recipient sees the first one)
+drop policy if exists "dm_msg_select" on direct_messages;
 create policy "dm_msg_select"
   on direct_messages for select
   using (
@@ -77,6 +81,7 @@ create policy "dm_msg_select"
 
 -- Messages: requester can send the first message (status = pending).
 -- Once accepted, both sides can send. Blocked conversations reject inserts.
+drop policy if exists "dm_msg_insert" on direct_messages;
 create policy "dm_msg_insert"
   on direct_messages for insert
   with check (
@@ -97,8 +102,21 @@ create policy "dm_msg_insert"
 
 -- ─── Realtime ─────────────────────────────────────────────────────────────────
 
-alter publication supabase_realtime add table direct_conversations;
-alter publication supabase_realtime add table direct_messages;
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and tablename = 'direct_conversations'
+  ) then
+    alter publication supabase_realtime add table direct_conversations;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and tablename = 'direct_messages'
+  ) then
+    alter publication supabase_realtime add table direct_messages;
+  end if;
+end $$;
 
 -- ─── Helper function: upsert a conversation ensuring canonical participant order ──
 
