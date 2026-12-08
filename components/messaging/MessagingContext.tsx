@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import { createClient, safeGetClientUser } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/public-env";
 
@@ -72,6 +73,7 @@ export function useMessaging() {
 type AnySupabase = any;
 
 export function MessagingProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -84,12 +86,18 @@ export function MessagingProvider({ children }: { children: React.ReactNode }) {
   const sb: AnySupabase = supabaseRef.current;
 
   // ── Auth ──────────────────────────────────────────────────────────────────
+  // Re-check session on every route change so server-action sign-in
+  // (which sets a cookie but doesn't trigger onAuthStateChange) is detected.
   useEffect(() => {
     if (!sb) return;
     void (async () => {
       const { user } = await safeGetClientUser(sb);
       setCurrentUserId(user?.id ?? null);
     })();
+  }, [sb, pathname]);
+
+  useEffect(() => {
+    if (!sb) return;
     const { data: sub } = sb.auth.onAuthStateChange((_e: string, session: { user: { id: string } } | null) => {
       setCurrentUserId(session?.user?.id ?? null);
     });
