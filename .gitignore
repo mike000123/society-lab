@@ -1,28 +1,69 @@
+﻿# Dependencies
 node_modules/
+
+# Build outputs
 .next/
 dist/
 build/
 out/
 .turbo/
 coverage/
+
+# Vercel
 .vercel/
 
+# Environment files - never commit these
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
 
+# Logs
 *.log
+
+# TypeScript build info
 tsconfig.tsbuildinfo
 
-# Generated at build time - do not commit
-lib/learn/modules/_metadata.generated.ts
+# OS files
+.DS_Store
+Thumbs.db
 
-# Temporary browser/tool artifacts - not part of the project
+# Temp folders
+.tmp-edge*/
 tmp_visual/
 tmp_visual_dev/
 tmp_pptx/
 tmp_pptx_icons/
-.tmp-edge*/
 transcripts/
+
+# Design / launcher files in root
+*.pptx
+New_society_Lab.bat
+New_society_Lab_Hidden.vbs
+lets_change_the_world_prototype.jsx
+Copy-to-github-folder.txt
+react-simple-maps.d.ts
+app_logo.ico
+
+# Mockup images in root (belong in public/ not repo root)
+account-mockup.png
+discuss-tab*.png
+discuss-tab*.jpg
+discussion-flow-mockup*.png
+governance-tab.png
+home-tab-mockup*.png
+home-v*.png
+learn-tab*.png
+learning modules mockup.png
+module*.png
+overview*.png
+simulations-tab*.png
+study-tab.png
+toolbar.png
+world3-simulation.png
+icon library*.png
+icon library*.pptx
+65848833*.png
+7a624f01*.png
+User attachment*.png
