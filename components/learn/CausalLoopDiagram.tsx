@@ -112,6 +112,13 @@ export function CausalLoopDiagram({
   const positiveMarkerId = `arrow-positive-${accent}`;
   const negativeMarkerId = `arrow-negative-${accent}`;
 
+  // Auto-normalise: compute the bounding box of all node positions so the
+  // diagram works whether data uses a 0-100 or 0-600+ coordinate space.
+  const pad = 40;
+  const vbW = nodes.length ? Math.max(...nodes.map((n) => n.x)) + pad : 100;
+  const vbH = nodes.length ? Math.max(...nodes.map((n) => n.y)) + pad : 100;
+  const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
+
   return (
     <section
       className={cn(
@@ -161,7 +168,7 @@ export function CausalLoopDiagram({
         </div>
 
         <div className="relative h-[25rem] sm:h-[30rem]">
-          <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none" viewBox="0 0 100 100">
+          <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none" viewBox={`0 0 ${vbW} ${vbH}`}>
             <defs>
               <marker
                 id={positiveMarkerId}
@@ -224,7 +231,7 @@ export function CausalLoopDiagram({
                 toneClasses[node.tone ?? accent].nodeText,
               )}
               key={node.id}
-              style={{ left: `${node.x}%`, top: `${node.y}%` }}
+              style={{ left: pct(node.x, vbW), top: pct(node.y, vbH) }}
             >
               {node.label}
             </div>
@@ -255,7 +262,7 @@ export function CausalLoopDiagram({
                     : "border-rose-200 bg-rose-50 text-rose-700",
                 )}
               >
-                {loop.label} · {loop.polarity}
+                {loop.label} Â· {loop.polarity}
               </span>
               <p className="mt-3 text-sm leading-7 text-slate-700">{loop.description}</p>
             </div>

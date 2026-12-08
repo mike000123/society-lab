@@ -13,7 +13,7 @@ import {
   type ProposalCommentTag,
 } from "@/lib/governance/comment-tags";
 import type { Database } from "@/lib/database.types";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, safeGetClientUser } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/public-env";
 
 type CommentRow = Database["public"]["Tables"]["proposal_comments"]["Row"];
@@ -80,9 +80,7 @@ export function ProposalCommentsSidebar({
       setLoading(true);
       setLoadError(null);
 
-      const {
-        data: { user },
-      } = await client!.auth.getUser();
+      const { user } = await safeGetClientUser(client);
 
       if (!cancelled) {
         setUserId(user?.id ?? null);
@@ -168,9 +166,7 @@ export function ProposalCommentsSidebar({
       return;
     }
 
-    const {
-      data: { user },
-    } = await client.auth.getUser();
+    const { user } = await safeGetClientUser(client);
     const authorLabel = comments.find((comment) => comment.authorId === user?.id)?.authorLabel ?? "You";
     const authorAvatarUrl = comments.find((comment) => comment.authorId === user?.id)?.authorAvatarUrl ?? null;
 

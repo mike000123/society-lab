@@ -50,13 +50,15 @@ npm run preview:local
 ```
 
 Windows shortcut:
-- Run [open-platform.cmd](/C:/Users/dimzo/Documents/ENTERTAINMENT/Coding/new_society/open-platform.cmd)
+- For a visible terminal, run [New_society_Lab.bat](/C:/Users/dimzo/Documents/ENTERTAINMENT/Coding/new_society/New_society_Lab.bat)
+- For no terminal window, point the shortcut to [New_society_Lab_Hidden.vbs](/C:/Users/dimzo/Documents/ENTERTAINMENT/Coding/new_society/New_society_Lab_Hidden.vbs)
 
 Notes:
-- `open-platform.cmd` is the safest way to open the platform on this machine
+- `New_society_Lab_Hidden.vbs` starts the same launcher without showing a Command Prompt window
+- `New_society_Lab.bat` is still useful when you want to see startup errors directly
 - `npm run preview:local` serves the built app at `http://127.0.0.1:3004`
 - `npm run local` still exists for development work, but the dev cache has been flaky locally
-- `open-platform.cmd` keeps the terminal window open if startup fails, so the error message does not disappear
+- `New_society_Lab.bat` keeps the terminal window open if startup fails, so the error message does not disappear
 
 Production validation:
 ```bash

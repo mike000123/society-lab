@@ -1,6 +1,10 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/layout/site-header";
+import { MessagingProvider } from "@/components/messaging/MessagingContext";
+import { ContactsPanel } from "@/components/messaging/ContactsPanel";
+import { ChatWindows } from "@/components/messaging/ChatWindow";
+import { FloatingMessagingButton } from "@/components/messaging/FloatingMessagingButton";
 
 export const metadata: Metadata = {
   title: "Society Lab",
@@ -18,8 +22,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen">
         <div className="grid-overlay fixed inset-0 -z-10 opacity-40" />
-        <SiteHeader />
-        <main className="px-4 py-6 md:px-8 lg:py-8">{children}</main>
+        <MessagingProvider>
+          <SiteHeader />
+          <main className="px-4 py-6 md:px-8 lg:py-8">{children}</main>
+          {/* Floating messaging UI — auth-gated inside each component */}
+          <FloatingMessagingButton />
+          <ContactsPanel />
+          <ChatWindows />
+        </MessagingProvider>
       </body>
     </html>
   );

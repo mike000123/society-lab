@@ -78,31 +78,37 @@ const QUESTION_ICONS: Record<PopularQuestionCard["icon"], ElementType> = {
 
 const QUESTION_CARD_TONES: Record<
   PopularQuestionCard["icon"],
-  { card: string; icon: string }
+  { card: string; icon: string; panelBorder: string }
 > = {
   banking: {
     card: "bg-[linear-gradient(180deg,rgba(240,252,244,0.95),rgba(255,255,255,0.98))]",
     icon: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    panelBorder: "border-emerald-200/70",
   },
   city: {
     card: "bg-[linear-gradient(180deg,rgba(255,247,237,0.96),rgba(255,255,255,0.98))]",
     icon: "border-amber-200 bg-amber-50 text-amber-700",
+    panelBorder: "border-amber-200/70",
   },
   ecology: {
     card: "bg-[linear-gradient(180deg,rgba(240,253,250,0.96),rgba(255,255,255,0.98))]",
     icon: "border-cyan-200 bg-cyan-50 text-cyan-700",
+    panelBorder: "border-cyan-200/70",
   },
   media: {
     card: "bg-[linear-gradient(180deg,rgba(254,242,242,0.96),rgba(255,255,255,0.98))]",
     icon: "border-rose-200 bg-rose-50 text-rose-700",
+    panelBorder: "border-rose-200/70",
   },
   metrics: {
     card: "bg-[linear-gradient(180deg,rgba(239,246,255,0.96),rgba(255,255,255,0.98))]",
     icon: "border-blue-200 bg-blue-50 text-blue-700",
+    panelBorder: "border-blue-200/70",
   },
   politics: {
     card: "bg-[linear-gradient(180deg,rgba(245,243,255,0.96),rgba(255,255,255,0.98))]",
     icon: "border-violet-200 bg-violet-50 text-violet-700",
+    panelBorder: "border-violet-200/70",
   },
 };
 
@@ -336,13 +342,25 @@ function QuestionCard({
       </div>
 
       <div className="mt-5 flex items-center justify-between gap-3 text-sm">
-        <div className="flex items-center gap-3 text-slate-500">
+        <div className="flex items-center gap-3">
           <button
-            className="font-medium text-slate-500 underline decoration-slate-300 transition hover:text-slate-800"
+            className={cn(
+              "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition",
+              isSelected
+                ? "border-primary/30 bg-primary/8 text-primary"
+                : "border-transparent text-slate-500 underline decoration-slate-300 hover:text-slate-800",
+            )}
             onClick={(event) => { event.preventDefault(); onSelect(); }}
             type="button"
           >
-            {question.moduleCount} modules
+            {isSelected ? (
+              <>
+                <ChevronDown className="h-3 w-3" />
+                Modules below
+              </>
+            ) : (
+              `${question.moduleCount} modules`
+            )}
           </button>
           <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(246,244,238,0.88)] px-2.5 py-1 text-xs font-medium text-slate-600">
             +{question.learnerCount}
@@ -755,63 +773,63 @@ export function LearnPageClient({
       </section>
 
       <section className="space-y-4" id="question-modules">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(28,36,48,0.12)] bg-[rgba(246,244,238,0.76)] text-primary">
-              <BookOpenText className="h-5 w-5" />
-            </div>
-            <h2 className="text-[1.85rem] font-semibold text-slate-900">Modules behind this question</h2>
-          </div>
-        </div>
-        <SoftPanel className="space-y-4" tone="blue">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(28,36,48,0.12)] bg-white text-primary">
-                <BookOpenText className="h-4 w-4" />
-              </div>
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  {selectedQuestionPath?.title ?? "Modules behind this question"}
-                </h2>
-                {selectedQuestionPath?.question ? (
-                  <p className="text-xs text-slate-500">{selectedQuestionPath.question}</p>
-                ) : null}
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="rounded-full border border-[rgba(28,36,48,0.08)] bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                {selectedQuestionModules.length} modules
-              </span>
-              {selectedQuestionPath ? (
-                <Link className="text-sm font-semibold text-primary transition hover:text-blue-700" href={`/learn?path=${selectedQuestionPath.id}#learning-paths`}>
-                  View full path <span aria-hidden>→</span>
-                </Link>
-              ) : null}
-            </div>
-          </div>
-
-          <CardCarousel perPage={4} className="px-6">
-            {selectedQuestionModules.map((module, index) => (
-              <Link
-                className="overflow-hidden rounded-[1.3rem] border border-[rgba(28,36,48,0.08)] bg-white shadow-[0_12px_24px_rgba(28,36,48,0.04)] transition hover:border-[rgba(28,36,48,0.16)] hover:shadow-[0_18px_32px_rgba(28,36,48,0.06)]"
-                href={`/learn/${module.slug}`}
-                key={module.slug}
-              >
-                <ModuleArtwork accent={module.accent} alt={module.title} className="h-24" slug={module.slug} />
-                <div className="flex flex-col px-4 py-4 gap-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="rounded-full border border-[rgba(28,36,48,0.08)] bg-[rgba(246,244,238,0.82)] px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                      Module {index + 1}
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-primary" />
-                  </div>
-                  <h4 className="text-[1rem] font-semibold leading-6 text-slate-900">{module.title}</h4>
-                  <p className="text-sm leading-6 text-slate-600">{module.summary}</p>
+        {(() => {
+          const panelTone = selectedQuestion
+            ? QUESTION_CARD_TONES[selectedQuestion.icon]
+            : QUESTION_CARD_TONES.metrics;
+          return (
+            <div
+              className={cn(
+                "rounded-[2rem] border p-5 shadow-[0_14px_32px_rgba(28,36,48,0.05)] sm:p-7 space-y-4 transition-all duration-300",
+                panelTone.card,
+                panelTone.panelBorder,
+              )}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">
+                    {selectedQuestionPath?.title ?? "Learning path"}
+                  </h2>
+                  {selectedQuestionPath?.question ? (
+                    <p className="mt-0.5 text-xs text-slate-500">{selectedQuestionPath.question}</p>
+                  ) : null}
                 </div>
-              </Link>
-            ))}
-          </CardCarousel>
-        </SoftPanel>
+                <div className="flex items-center gap-3">
+                  <span className="rounded-full border border-[rgba(28,36,48,0.08)] bg-white/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    {selectedQuestionModules.length} modules
+                  </span>
+                  {selectedQuestionPath ? (
+                    <Link className="text-sm font-semibold text-primary transition hover:text-blue-700" href={`/learn?path=${selectedQuestionPath.id}#learning-paths`}>
+                      View full path <span aria-hidden>→</span>
+                    </Link>
+                  ) : null}
+                </div>
+              </div>
+
+              <CardCarousel perPage={4} className="px-6">
+                {selectedQuestionModules.map((module, index) => (
+                  <Link
+                    className="overflow-hidden rounded-[1.3rem] border border-[rgba(28,36,48,0.08)] bg-white shadow-[0_12px_24px_rgba(28,36,48,0.04)] transition hover:border-[rgba(28,36,48,0.16)] hover:shadow-[0_18px_32px_rgba(28,36,48,0.06)]"
+                    href={`/learn/${module.slug}`}
+                    key={module.slug}
+                  >
+                    <ModuleArtwork accent={module.accent} alt={module.title} className="h-24" slug={module.slug} />
+                    <div className="flex flex-col px-4 py-4 gap-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="rounded-full border border-[rgba(28,36,48,0.08)] bg-[rgba(246,244,238,0.82)] px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                          Module {index + 1}
+                        </span>
+                        <ArrowRight className="h-4 w-4 text-primary" />
+                      </div>
+                      <h4 className="text-[1rem] font-semibold leading-6 text-slate-900">{module.title}</h4>
+                      <p className="text-sm leading-6 text-slate-600">{module.summary}</p>
+                    </div>
+                  </Link>
+                ))}
+              </CardCarousel>
+            </div>
+          );
+        })()}
       </section>
 
       <section className="space-y-4" id="learning-paths">

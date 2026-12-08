@@ -13,7 +13,7 @@ import {
   summarizeBackgroundFilters,
 } from "@/lib/community/profile-options";
 import type { Database } from "@/lib/database.types";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, safeGetClientUser } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/public-env";
 import { cn } from "@/lib/utils";
 
@@ -79,9 +79,7 @@ export function PublicDiscussionStarter({
     let cancelled = false;
 
     async function loadUser() {
-      const {
-        data: { user },
-      } = await activeSupabase.auth.getUser();
+      const { user } = await safeGetClientUser(activeSupabase);
       if (!cancelled) {
         setUserId(user?.id ?? null);
       }
@@ -113,10 +111,7 @@ export function PublicDiscussionStarter({
     setSubmitting(true);
     setError(null);
 
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+    const { error: authError, user } = await safeGetClientUser(supabase);
 
     if (authError || !user?.id) {
       setUserId(null);

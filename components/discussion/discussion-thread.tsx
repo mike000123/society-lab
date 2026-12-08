@@ -16,7 +16,7 @@ import { CATEGORY_META, getAllProposals, type Proposal } from "@/lib/governance/
 import { useSubmissions } from "@/lib/governance/votes";
 import type { Database, Json } from "@/lib/database.types";
 import { hasSupabaseEnv } from "@/lib/supabase/public-env";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, safeGetClientUser } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 type PostKind = Database["public"]["Enums"]["post_kind"];
@@ -62,14 +62,21 @@ type ParticipantStatus = Database["public"]["Enums"]["thread_participant_status"
 
 const KIND_LABELS: Record<PostKind, string> = {
   claim: "Claim",
+  comment: "Comment",
   counterpoint: "Counterpoint",
   evidence: "Evidence",
   question: "Question",
   synthesis: "Synthesis",
 };
 
+// "comment" exists so posts made from the seeded-discussion composer
+// (components/discussion/DiscussionDetailClient.tsx) still render correctly
+// if they ever show up here. It is deliberately left out of the picker in
+// Composer below, so this component keeps offering only its original five
+// kinds.
 const KIND_TONES: Record<PostKind, string> = {
   claim: "border-amber-200 bg-amber-50 text-amber-700",
+  comment: "border-slate-200 bg-slate-50 text-slate-600",
   counterpoint: "border-rose-200 bg-rose-50 text-rose-700",
   evidence: "border-cyan-200 bg-cyan-50 text-cyan-700",
   question: "border-emerald-200 bg-emerald-50 text-emerald-700",
@@ -414,7 +421,7 @@ function Composer({
   return (
     <form className="space-y-4" onSubmit={onSubmit}>
       <div className="flex flex-wrap gap-2">
-        {(Object.keys(KIND_LABELS) as PostKind[]).map((value) => (
+        {(Object.keys(KIND_LABELS) as PostKind[]).filter((value) => value !== "comment").map((value) => (
           <button
             className={`rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] transition ${
               kind === value
@@ -693,9 +700,7 @@ function LiveThread({ threadId }: { threadId: string }) {
       setLoadError(null);
       setSubmitError(null);
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const { user } = await safeGetClientUser(supabase);
       if (!cancelled) {
         setUserId(user?.id ?? null);
       }

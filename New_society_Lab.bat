@@ -32,7 +32,7 @@ echo Checking whether Society Lab is already running...
 powershell -NoProfile -Command "try { $response = Invoke-WebRequest -Uri '%APP_URL%' -UseBasicParsing -TimeoutSec 3; if ($response.StatusCode -ge 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
 if %errorlevel%==0 (
   echo Society Lab is already running at %APP_URL%
-  echo Close the existing dev server window first, then run this launcher again.
+  start "" "%APP_URL%"
   exit /b 0
 )
 
@@ -46,7 +46,7 @@ if exist ".next" (
   rmdir /s /q ".next"
 )
 
-call "%NPM_CMD%" run dev -- --hostname 127.0.0.1 --port 3001
+call "%NPM_CMD%" run local
 
 echo.
 echo Society Lab server stopped.

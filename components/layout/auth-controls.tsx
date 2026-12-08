@@ -7,7 +7,7 @@ import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 import { LayoutDashboard, LoaderCircle, LogIn, LogOut, Moon, Sun, Wrench } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, safeGetClientUser } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/public-env";
 import { applyTheme, readStoredTheme, type Theme } from "@/components/layout/ThemeToggle";
 
@@ -37,13 +37,13 @@ export function AuthControls() {
     let isActive = true;
 
     const syncSession = async () => {
-      const { data, error } = await supabase.auth.getUser();
+      const { user } = await safeGetClientUser(supabase);
 
       if (!isActive) {
         return;
       }
 
-      setUser(error ? null : data.user);
+      setUser(user);
       setIsReady(true);
     };
 

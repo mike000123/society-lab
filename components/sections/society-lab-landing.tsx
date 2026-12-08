@@ -131,28 +131,28 @@ const SIMULATION_PROMPTS = [
     href: "/simulator/macro-economy",
     imageSrc: "/atlas/simulators/macro-economy.png",
     subtitle: "Macro Economy Lab",
-    title: "…banks stop creating money?",
+    title: "banks stop creating money?",
   },
   {
     badge: "Intermediate",
     href: "/simulator/financial-crisis",
     imageSrc: "/atlas/simulators/financial-crisis.png",
     subtitle: "Financial Crisis Simulator",
-    title: "…a housing bubble bursts?",
+    title: "a housing bubble bursts?",
   },
   {
     badge: "Advanced",
     href: "/simulator/world3",
     imageSrc: "/atlas/simulators/world3.png",
     subtitle: "World3 Simulator",
-    title: "…growth hits ecological limits?",
+    title: "growth hits ecological limits?",
   },
   {
     badge: "Beginner",
     href: "/simulator/purchasing-power",
     imageSrc: "/atlas/simulators/purchasing-power.png",
     subtitle: "Purchasing Power",
-    title: "…inflation stays high for 10 years?",
+    title: "inflation stays high for 10 years?",
   },
 ];
 
@@ -237,14 +237,17 @@ function SimulationPromptCard({
 }: (typeof SIMULATION_PROMPTS)[number]) {
   return (
     <Link
-      className="group rounded-[1.35rem] border border-[rgba(28,36,48,0.08)] bg-white p-3 shadow-[0_12px_26px_rgba(28,36,48,0.04)] transition-all hover:border-[rgba(28,36,48,0.18)] hover:shadow-[0_16px_30px_rgba(28,36,48,0.06)]"
+      className="group overflow-hidden rounded-[1.35rem] border border-[rgba(28,36,48,0.08)] bg-white shadow-[0_12px_26px_rgba(28,36,48,0.04)] transition-all hover:border-[rgba(28,36,48,0.18)] hover:shadow-[0_16px_30px_rgba(28,36,48,0.06)]"
       href={href}
     >
-      <div className="relative h-[8.25rem] overflow-hidden rounded-[1rem]">
+      <div className="relative h-[4.6rem] overflow-hidden">
         <Image alt={title} className="object-cover object-center" fill sizes="280px" src={imageSrc} />
       </div>
-      <div className="space-y-2 px-1 pb-1 pt-3">
-        <h3 className="text-[1rem] font-semibold leading-6 text-slate-900">{title}</h3>
+      <div className="space-y-1.5 px-3.5 pb-3.5 pt-3">
+        <div className="space-y-0.5">
+          <p className="text-[0.96rem] font-semibold leading-5 text-slate-900">What happens if...</p>
+          <h3 className="text-[0.98rem] font-semibold leading-6 text-slate-900">{title}</h3>
+        </div>
         <p className="text-sm text-slate-500">{subtitle}</p>
         <span className="inline-flex rounded-full border border-[rgba(28,36,48,0.08)] bg-[rgba(246,244,238,0.84)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">
           {badge}
@@ -439,48 +442,75 @@ export function SocietyLabLanding() {
         </CardCarousel>
       </section>
 
-      <section className="grid gap-5 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <section className="space-y-6">
         <div className="rounded-[2rem] border border-[rgba(28,36,48,0.08)] bg-white px-6 py-6 shadow-[0_18px_40px_rgba(28,36,48,0.05)]">
-          <div className="space-y-2">
-            <p className="text-sm font-semibold text-slate-500">Explore the world</p>
-            <h2 className="text-[1.9rem] font-semibold text-slate-900">Why do some societies perform better than others?</h2>
-            <p className="text-sm leading-7 text-slate-600">Compare countries across wellbeing, inequality, corruption, media freedom, and more.</p>
-          </div>
+          <div className="grid gap-6 xl:grid-cols-[19rem_minmax(0,1fr)] xl:items-stretch">
+            <div className="flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <p className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">Explore the world</p>
+                <h2 className="text-[2.35rem] font-semibold leading-[1.06] text-slate-900">Why do some societies perform better than others?</h2>
+                <p className="text-sm font-semibold text-slate-600">Compare countries across:</p>
+              </div>
 
-          <div className="mt-5 grid gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-center">
-            <div className="space-y-3 text-sm text-slate-600">
-              {["Wellbeing", "Inequality", "Corruption", "Media freedom", "And more..."].map((item) => (
-                <div className="flex items-center gap-2" key={item}>
-                  <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-                  {item}
-                </div>
-              ))}
-              <Button asChild className="mt-2 rounded-full px-5" variant="outline">
-                <Link href="/map">
-                  Open the map
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
+              <div className="space-y-3 text-sm text-slate-600">
+                {["Wellbeing", "Inequality", "Corruption", "Media freedom", "And more..."].map((item) => (
+                  <div className="flex items-center gap-3" key={item}>
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[rgba(28,36,48,0.12)] text-[10px] text-slate-500">
+                      <CircleDot className="h-3 w-3" />
+                    </span>
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div>
+                <Button asChild className="rounded-full px-5" variant="outline">
+                  <Link href="/map">
+                    Explore the map
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
             </div>
 
-            <div className="relative h-[15rem] overflow-hidden rounded-[1.5rem] border border-[rgba(28,36,48,0.08)] bg-[linear-gradient(180deg,rgba(247,249,246,0.94),rgba(255,255,255,0.92))]">
-              <Image alt="Global systems map" className="object-cover object-center" fill sizes="700px" src="/atlas/home-world-map.png" />
+            <div className="relative min-h-[19rem] overflow-hidden rounded-[1.6rem] border border-[rgba(28,36,48,0.08)] bg-[linear-gradient(180deg,rgba(247,249,246,0.94),rgba(255,255,255,0.92))]">
+              <Image alt="Global systems map" className="object-cover object-center" fill sizes="900px" src="/atlas/home-world-map.png" />
+
+              <div className="absolute right-4 top-4 rounded-full border border-[rgba(28,36,48,0.08)] bg-white/95 px-4 py-2 text-sm font-semibold text-slate-700 shadow-[0_10px_18px_rgba(28,36,48,0.08)]">
+                Wellbeing Index
+              </div>
+
+              <div className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border border-[rgba(28,36,48,0.08)] bg-white/95 px-3 py-2 text-xs font-semibold text-slate-600 shadow-[0_10px_18px_rgba(28,36,48,0.08)]">
+                <span>Low</span>
+                <span className="h-2 w-28 rounded-full bg-[linear-gradient(90deg,#f87171_0%,#fbbf24_35%,#60a5fa_65%,#34d399_100%)]" />
+                <span>High</span>
+              </div>
+
+              <div className="absolute bottom-4 right-4 flex flex-col overflow-hidden rounded-[1rem] border border-[rgba(28,36,48,0.08)] bg-white/95 shadow-[0_10px_18px_rgba(28,36,48,0.08)]">
+                <button className="flex h-11 w-11 items-center justify-center text-xl font-semibold text-slate-700 transition hover:bg-slate-50" type="button">
+                  +
+                </button>
+                <div className="h-px bg-[rgba(28,36,48,0.08)]" />
+                <button className="flex h-11 w-11 items-center justify-center text-xl font-semibold text-slate-700 transition hover:bg-slate-50" type="button">
+                  −
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="rounded-[2rem] border border-[rgba(28,36,48,0.08)] bg-white px-6 py-6 shadow-[0_18px_40px_rgba(28,36,48,0.05)]">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-slate-500">Simulate the future</p>
-              <h2 className="text-[1.9rem] font-semibold text-slate-900">What happens if...</h2>
+              <h2 className="text-[2rem] font-semibold text-slate-900">Simulate the future</h2>
+              <p className="text-sm leading-7 text-slate-600">Explore interactive models and see possible outcomes.</p>
             </div>
             <Link className="text-sm font-semibold text-primary transition hover:text-blue-700" href="/simulator">
               Browse all simulations
             </Link>
           </div>
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 xl:grid-cols-4 md:grid-cols-2">
             {SIMULATION_PROMPTS.map((prompt) => (
               <SimulationPromptCard key={prompt.title} {...prompt} />
             ))}

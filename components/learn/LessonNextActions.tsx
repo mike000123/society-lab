@@ -3,17 +3,24 @@ import {
   ArrowRight,
   BookOpenText,
   ClipboardCheck,
+  Landmark,
   MessageSquare,
-  Play,
+  Network,
 } from "lucide-react";
 
 import { SharedLearnersPanel } from "@/components/social/SharedLearnersPanel";
-import { Button } from "@/components/ui/button";
 import { LessonSectionHeader } from "@/components/learn/LessonSectionHeader";
-import type { LearningModule , ResolvedLearningModule} from "@/lib/learn/modules";
+import type { LearningModule, ResolvedLearningModule } from "@/lib/learn/modules";
 import { getLessonSimulationHref, hasLessonSimulator } from "@/lib/learn/simulator-routing";
 import type { LearningTrack } from "@/lib/tracks/config";
 import { cn, withQuery } from "@/lib/utils";
+
+const ACTION_ICON_TONES = [
+  "border-blue-100 bg-blue-50 text-blue-600",
+  "border-emerald-100 bg-emerald-50 text-emerald-600",
+  "border-slate-100 bg-slate-50 text-slate-600",
+  "border-amber-100 bg-amber-50 text-amber-600",
+] as const;
 
 export function LessonNextActions({
   compact = false,
@@ -42,118 +49,105 @@ export function LessonNextActions({
 
   const actions = [
     {
-      description: module.discussionPrompt,
+      cta: "Go to discussions \u2192",
+      description: "Join a conversation with peers and share perspectives.",
       href: discussionHref,
       icon: MessageSquare,
+      iconTone: ACTION_ICON_TONES[0],
       label: "Discuss this idea",
     },
     {
-      description: module.simulationPrompt,
+      cta: `${hasSimulator ? "Open simulator" : "Explore a related lab"} \u2192`,
+      description: "Test scenarios and explore long-term impacts.",
       href: simulationHref,
-      icon: Play,
+      icon: Network,
+      iconTone: ACTION_ICON_TONES[1],
       label: hasSimulator ? "Run a simulation" : "Explore a related lab",
     },
     {
-      description: module.proposals?.length
-        ? "See proposals and reforms that respond to the mechanism you just explored."
-        : "Open the governance lab and connect this lesson to live proposals.",
+      cta: "Open governance lab \u2192",
+      description: "See proposals and reforms that could reshape the system.",
       href: reformsHref,
-      icon: ArrowRight,
+      icon: Landmark,
+      iconTone: ACTION_ICON_TONES[2],
       label: "Explore reforms",
     },
     {
-      description: "Read books, papers, tools, and curated references connected to this lesson.",
+      cta: "Go to study library \u2192",
+      description: "Find readings, videos, and data to go deeper.",
       href: "/study",
       icon: BookOpenText,
+      iconTone: ACTION_ICON_TONES[3],
       label: "Study more",
     },
   ];
 
   return (
-    <section className={compact ? "space-y-4" : "space-y-6"} id="next-actions">
-      <LessonSectionHeader
-        accent={module.accent}
-        compact={compact}
-        id="next-actions-heading"
-        index={indexOverride ?? (compact ? 8 : 7)}
-        subtitle="Choose your next step: test the idea, discuss it, run the model, or go deeper into the supporting material."
-        title={compact ? "Choose your next step" : "Next actions"}
-      />
+    <section className={cn("space-y-4", compact ? "" : "space-y-6")} id="next-actions">
+      <div className="rounded-[1.75rem] border border-[rgba(28,36,48,0.08)] bg-white px-5 py-5 shadow-[0_16px_32px_rgba(28,36,48,0.045)]">
+        <div className="flex items-start justify-between gap-4">
+          <LessonSectionHeader
+            accent={module.accent}
+            compact
+            id="next-actions-heading"
+            index={indexOverride ?? (compact ? 8 : 7)}
+            subtitle="Choose your next step."
+            title="Choose your next step"
+          />
+          {quizQuestionCount ? (
+            <Link
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(37,99,235,0.18)] transition hover:bg-blue-700"
+              href={quizHref}
+            >
+              Quiz
+              <ClipboardCheck className="h-4 w-4" />
+            </Link>
+          ) : null}
+        </div>
 
-      <div className="space-y-6">
-        {quizQuestionCount && !compact ? (
-          <div className="flex flex-col gap-4 rounded-[1.5rem] bg-[rgba(241,245,249,0.8)] px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold text-slate-900">Close the loop with a checkpoint</p>
-              <p className="mt-1 text-sm leading-7 text-slate-600">
-                {quizQuestionCount} questions with immediate feedback so the lesson ends as a real learning step.
-              </p>
-            </div>
-            <Button asChild className="h-auto rounded-full px-5 py-3">
-              <Link href={quizHref}>
-                Take the quiz
-                <ClipboardCheck className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        ) : null}
-
-        {quizQuestionCount && compact ? (
-          <div className="flex items-center justify-between rounded-[1.2rem] border border-[rgba(28,36,48,0.08)] bg-[rgba(241,245,249,0.76)] px-4 py-3">
-            <div>
-              <p className="text-sm font-semibold text-slate-900">Checkpoint quiz</p>
-              <p className="text-xs leading-6 text-slate-500">{quizQuestionCount} quick questions to lock in the lesson.</p>
-            </div>
-            <Button asChild className="h-auto rounded-full px-4 py-2.5">
-              <Link href={quizHref}>
-                Take quiz
-                <ClipboardCheck className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        ) : null}
-
-        <div className={cn("grid gap-4 sm:grid-cols-2", compact ? "xl:grid-cols-2" : "xl:grid-cols-4")}>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {actions.map((action) => {
             const Icon = action.icon;
             return (
               <Link
-                className="group rounded-[1.5rem] border border-[rgba(28,36,48,0.08)] bg-white/84 px-5 py-5 transition hover:border-[rgba(28,36,48,0.16)] hover:shadow-[0_16px_34px_rgba(28,36,48,0.05)]"
+                className="flex min-h-[11rem] flex-col rounded-[1.2rem] border border-[rgba(28,36,48,0.08)] bg-white px-4 py-4 transition hover:border-[rgba(28,36,48,0.16)]"
                 href={action.href}
                 key={action.label}
               >
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 flex-none items-center justify-center rounded-full border border-[rgba(28,36,48,0.08)] bg-[rgba(244,248,252,0.92)] text-slate-700">
+                  <div className={cn("flex h-9 w-9 flex-none items-center justify-center rounded-full border", action.iconTone)}>
                     <Icon className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-slate-900">{action.label}</h3>
-                    <p className="mt-2 text-sm leading-7 text-slate-600">{action.description}</p>
-                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary transition group-hover:text-blue-700">
-                      Open
-                      <ArrowRight className="h-4 w-4" />
-                    </span>
+                    <h3 className="text-sm font-semibold text-slate-900">{action.label}</h3>
+                    <p className="mt-1 text-sm leading-6 text-slate-600">{action.description}</p>
                   </div>
                 </div>
+                <p className="mt-auto pt-3 text-sm font-semibold text-primary">{action.cta}</p>
               </Link>
             );
           })}
         </div>
 
-        {compact ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.1rem] border border-[rgba(28,36,48,0.08)] bg-white/82 px-4 py-3">
-            <p className="text-sm text-slate-600">
-              {nextModule ? `Continue with ${nextModule.title}.` : "Open the broader track and keep exploring from here."}
-            </p>
-            <Link className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-blue-700" href={continueHref}>
-              {nextModule ? "Continue the track" : "Open track explorer"}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        ) : (
-          <SharedLearnersPanel contextSlug={module.slug} contextTitle={module.title} contextType="module" />
-        )}
+        <div className="mt-3 flex items-center justify-between rounded-[1rem] border border-[rgba(28,36,48,0.08)] bg-white px-4 py-3">
+          <p className="text-sm text-slate-600">
+            {nextModule
+              ? `Continue with ${nextModule.title}.`
+              : "Open the broader track and keep exploring from here."}
+          </p>
+          <Link
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-blue-700"
+            href={continueHref}
+          >
+            {nextModule ? "Continue the track" : "Open track explorer"}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
+
+      {!compact ? (
+        <SharedLearnersPanel contextSlug={module.slug} contextTitle={module.title} contextType="module" />
+      ) : null}
     </section>
   );
 }

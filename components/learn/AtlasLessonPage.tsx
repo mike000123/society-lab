@@ -248,6 +248,7 @@ export function AtlasLessonPage({
   const isTimelineLesson = variant === "timeline" && !module.synthesisOf;
   const isComparisonLesson = variant === "comparison" && !module.synthesisOf;
   const isProcessLesson = variant === "process" && !module.synthesisOf;
+  const isUSGovernmentProcessLesson = module.slug === "how-the-us-government-makes-decisions";
   const isWideLesson = isTimelineLesson || isProcessLesson || isComparisonLesson;
   const hasTimelineSection = isTimelineLesson && Boolean(module.timeline?.events?.length);
   const sectionLinks: LessonSectionLink[] = module.synthesisOf
@@ -282,16 +283,33 @@ export function AtlasLessonPage({
           ]
         : isProcessLesson
           ? [
-              { id: "why-this-matters", label: "Why this matters" },
-              { id: "quick-map", label: "Quick map" },
-              { id: "big-picture", label: "Big picture" },
-              { id: "core-mechanism", label: "Core mechanism" },
-              { id: "evidence", label: "Evidence" },
-              { id: "interactive-exploration", label: "Interactive exploration" },
-              { id: "counterarguments", label: "Counterarguments" },
-              { id: "real-world-examples", label: "Real world examples" },
-              { id: "next-actions", label: "Choose your next step" },
-              { id: "what-could-change", label: "What could change this?" },
+              ...(isUSGovernmentProcessLesson
+                ? [
+                    { id: "core-process-overview", label: "Core process overview" },
+                    { id: "why-this-matters", label: "Why this matters" },
+                    { id: "quick-map", label: "Quick map" },
+                    { id: "evidence", label: "Evidence" },
+                    { id: "where-decisions-get-stuck", label: "Where decisions get stuck" },
+                    { id: "interactive-exploration", label: "Interactive exploration" },
+                    { id: "counterarguments", label: "Counterarguments" },
+                    { id: "real-world-examples", label: "Real world examples" },
+                    { id: "system-dynamics", label: "System dynamics" },
+                    { id: "next-actions", label: "Choose your next step" },
+                    { id: "what-could-change", label: "What could change this?" },
+                  ]
+                : [
+                    { id: "core-process-overview", label: "Core process" },
+                    { id: "why-this-matters", label: "Why this matters" },
+                    { id: "quick-map", label: "Quick map" },
+                    { id: "evidence", label: "Evidence" },
+                    { id: "where-decisions-get-stuck", label: "Where decisions get stuck" },
+                    { id: "interactive-exploration", label: "Interactive exploration" },
+                    { id: "counterarguments", label: "Counterarguments" },
+                    { id: "real-world-examples", label: "Real world examples" },
+                    { id: "system-dynamics", label: "System dynamics" },
+                    { id: "next-actions", label: "Choose your next step" },
+                    { id: "what-could-change", label: "What could change this?" },
+                  ]),
             ]
     : [
         { id: "why-this-matters", label: "Why this matters" },
@@ -366,30 +384,21 @@ export function AtlasLessonPage({
           trackModules={trackModules}
         />
 
-        <main className={cn("lesson-reading-scale min-w-0", isWideLesson ? "space-y-6 xl:space-y-7" : "space-y-10 xl:space-y-12")}>
+        <main className={cn("lesson-reading-scale min-w-0 space-y-10 xl:space-y-12", isWideLesson && "xl:col-span-1")}>
           <LessonHero
             comparisonMode={isComparisonLesson}
             heroImageSrc={heroImageSrc}
             module={module}
             processMode={isProcessLesson}
-            quizQuestionCount={quizQuestionCount}
             timelineMode={isTimelineLesson}
           />
-          {!isWideLesson ? (
-            <LessonSequenceNav accent={module.accent} nextModule={nextModule} pathId={pathId} previousModule={previousModule} />
-          ) : null}
-          {isTimelineLesson ? timelineFlow : isProcessLesson ? processFlow : isComparisonLesson ? comparisonFlow : standardFlow}
-          {!isWideLesson ? (
-            <LessonNextActions
-              currentTrack={currentTrack}
-              module={module}
-              nextModule={nextModule}
-              quizQuestionCount={quizQuestionCount}
-            />
-          ) : null}
-          {isWideLesson ? (
-            <LessonSequenceNav accent={module.accent} nextModule={nextModule} pathId={pathId} previousModule={previousModule} />
-          ) : null}
+          {isTimelineLesson
+            ? timelineFlow
+            : isProcessLesson
+              ? processFlow
+              : isComparisonLesson
+                ? comparisonFlow
+                : standardFlow}
         </main>
       </div>
     </AtlasPage>

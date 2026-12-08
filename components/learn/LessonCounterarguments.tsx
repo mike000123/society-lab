@@ -28,7 +28,8 @@ export function LessonCounterarguments({
       <div className="divide-y divide-[rgba(28,36,48,0.08)] overflow-hidden rounded-[1.6rem] border border-[rgba(28,36,48,0.08)] bg-white/82">
         {module.counterArguments.map((argument, index) => (
           <details className="group" key={argument.title} open={index === 0}>
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4">
+            <summary className="cursor-pointer px-5 py-4 [&::-webkit-details-marker]:hidden [&::marker]:hidden">
+              <div className="flex items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <span
                   className={cn(
@@ -46,6 +47,7 @@ export function LessonCounterarguments({
               <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 transition group-open:rotate-180">
                 ˅
               </span>
+              </div>
             </summary>
             <div className="grid gap-3 px-5 pb-5 pl-[4.4rem]">
               <div className="rounded-[1.15rem] bg-[rgba(241,245,249,0.78)] px-4 py-4">

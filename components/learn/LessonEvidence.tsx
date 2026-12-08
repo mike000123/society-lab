@@ -107,6 +107,7 @@ function ArticleFlow({
   fallbackMetrics,
   fallbackSummary,
   fallbackSignals,
+  skipLeadingCardsBlock = false,
 }: {
   accent: AccentTone;
   article?: LearningArticleDocument | null;
@@ -114,11 +115,43 @@ function ArticleFlow({
   fallbackMetrics: LearningModule["betterMetrics"];
   fallbackSummary: string;
   fallbackSignals: string[];
+  skipLeadingCardsBlock?: boolean;
 }) {
   const articleSourceItems = article?.blocks.find(
     (block): block is Extract<LearningArticleBlock, { type: "sources" }> => block.type === "sources",
   )?.items;
   const chartSources = articleSourceItems?.length ? articleSourceItems : evidenceLinks;
+  const visibleBlocks = useMemo(() => {
+    if (!article) {
+      return [];
+    }
+
+    if (!skipLeadingCardsBlock) {
+      return article.blocks;
+    }
+
+    let cardsSkipped = false;
+    let quickMapHeadingSkipped = false;
+
+    return article.blocks.filter((block) => {
+      if (
+        !quickMapHeadingSkipped &&
+        !cardsSkipped &&
+        block.type === "heading" &&
+        block.text.trim().toLowerCase() === "quick map"
+      ) {
+        quickMapHeadingSkipped = true;
+        return false;
+      }
+
+      if (!cardsSkipped && block.type === "cards") {
+        cardsSkipped = true;
+        return false;
+      }
+
+      return true;
+    });
+  }, [article, skipLeadingCardsBlock]);
 
   if (!article) {
     return (
@@ -158,7 +191,7 @@ function ArticleFlow({
 
   return (
     <div className="space-y-8">
-      {article.blocks.map((block, index) => {
+      {visibleBlocks.map((block, index) => {
         if (block.type === "heading") {
           const HeadingTag = block.level === 2 ? "h3" : "h4";
           return (
@@ -275,11 +308,13 @@ export function LessonEvidence({
   compact = false,
   indexOverride,
   module,
+  skipLeadingCardsBlock = false,
 }: {
   article?: LearningArticleDocument | null;
   compact?: boolean;
   indexOverride?: number;
   module: ResolvedLearningModule;
+  skipLeadingCardsBlock?: boolean;
 }) {
   const accent = lessonAccentClasses[module.accent];
   const expectedObservations = getExpectedObservations(module);

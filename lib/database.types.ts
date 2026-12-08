@@ -476,6 +476,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["thread_kind"];
           participation_mode: Database["public"]["Enums"]["thread_participation_mode"];
           prompt: string | null;
+          slug: string | null;
           status: Database["public"]["Enums"]["thread_status"];
           title: string;
           topic_id: string | null;
@@ -494,6 +495,7 @@ export type Database = {
           kind?: Database["public"]["Enums"]["thread_kind"];
           participation_mode?: Database["public"]["Enums"]["thread_participation_mode"];
           prompt?: string | null;
+          slug?: string | null;
           status?: Database["public"]["Enums"]["thread_status"];
           title: string;
           topic_id?: string | null;
@@ -512,6 +514,7 @@ export type Database = {
           kind?: Database["public"]["Enums"]["thread_kind"];
           participation_mode?: Database["public"]["Enums"]["thread_participation_mode"];
           prompt?: string | null;
+          slug?: string | null;
           status?: Database["public"]["Enums"]["thread_status"];
           title?: string;
           topic_id?: string | null;
@@ -628,7 +631,7 @@ export type Database = {
     Functions: Record<string, never>;
     Enums: {
       contact_permission: "none" | "shared_modules" | "any_member";
-      post_kind: "claim" | "evidence" | "counterpoint" | "question" | "synthesis";
+      post_kind: "comment" | "claim" | "evidence" | "counterpoint" | "question" | "synthesis";
       proposal_comment_tag:
         | "point_of_improvement"
         | "feasibility_issue"

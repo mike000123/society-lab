@@ -34,7 +34,7 @@ import {
 import type { Database } from "@/lib/database.types";
 import { learningModules } from "@/lib/learn/modules";
 import { SIMULATORS } from "@/lib/simulator/data";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, safeGetClientUser } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/public-env";
 import { cn } from "@/lib/utils";
 
@@ -122,7 +122,10 @@ export default function NewDiscussionPage() {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getUser().then(({ data: { user } }) => setUserId(user?.id ?? null));
+    void (async () => {
+      const { user } = await safeGetClientUser(supabase);
+      setUserId(user?.id ?? null);
+    })();
   }, [supabase]);
 
   const filteredResources = useMemo(() => {
@@ -146,7 +149,7 @@ export default function NewDiscussionPage() {
     }
     setSubmitting(true);
     setError(null);
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    const { error: authErr, user } = await safeGetClientUser(supabase);
     if (authErr || !user?.id) {
       setError("Sign in to start a public discussion.");
       setSubmitting(false);

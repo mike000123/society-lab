@@ -4,6 +4,22 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/database.types";
 import { getSupabasePublicEnv } from "@/lib/supabase/public-env";
 
+let lastSupabaseMiddlewareWarningAt = 0;
+
+function logMiddlewareWarningOnce(message: string) {
+  if (process.env.NODE_ENV !== "development") {
+    return;
+  }
+
+  const now = Date.now();
+  if (now - lastSupabaseMiddlewareWarningAt < 30_000) {
+    return;
+  }
+
+  lastSupabaseMiddlewareWarningAt = now;
+  console.warn(message);
+}
+
 export async function updateSession(request: NextRequest) {
   const env = getSupabasePublicEnv();
 
@@ -40,9 +56,40 @@ export async function updateSession(request: NextRequest) {
         }
       },
     },
+    global: {
+      fetch: async (input, init) => {
+        try {
+          return await fetch(input, init);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          logMiddlewareWarningOnce(`[supabase middleware] Network request skipped: ${message}`);
+
+          return new Response(
+            JSON.stringify({
+              error: "supabase_unreachable",
+              message: "Supabase could not be reached from middleware.",
+            }),
+            {
+              status: 503,
+              headers: {
+                "Content-Type": "application/json",
+              },
+            },
+          );
+        }
+      },
+    },
   });
 
-  await supabase.auth.getUser();
+  try {
+    await supabase.auth.getUser();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    logMiddlewareWarningOnce(`[supabase middleware] Session refresh skipped: ${message}`);
+
+    return response;
+  }
+
   response.headers.set("Cache-Control", "private, no-store");
 
   return response;

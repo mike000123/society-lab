@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -25,7 +25,15 @@ import {
 } from "lucide-react";
 
 import { SoftPanel } from "@/components/atlas/SoftPanel";
+import {
+  fetchSeededLivePosts,
+  getOrCreateSeededThreadId,
+  insertSeededPost,
+  type SeededLivePost,
+} from "@/lib/discussion/seeded-thread-sync";
 import type { SeededPublicThread } from "@/lib/discussion/seeded-public-threads";
+import { createClient, safeGetClientUser } from "@/lib/supabase/client";
+import { hasSupabaseEnv } from "@/lib/supabase/public-env";
 import { cn } from "@/lib/utils";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -197,7 +205,7 @@ const RECENT_ACTIVITY: Record<string, { author: string; action: string; thread: 
 
 const RELATED_MODULES: Record<string, { title: string; slug: string; duration: string }[]> = {
   "seed-growth-distribution":                           [{ title: "How wealth compounds faster than wages", slug: "how-wealth-compounds-faster-than-wages", duration: "14 min" }, { title: "Why GDP is not the same as wellbeing", slug: "why-gdp-is-not-the-same-as-wellbeing", duration: "12 min" }],
-  "seed-housing-public-good":                           [{ title: "Housing Supply 101", slug: "why-housing-becomes-financialized", duration: "12 min" }, { title: "Zoning and Land Use", slug: "why-cities-create-stress-or-freedom", duration: "10 min" }, { title: "Global Approaches to Affordability", slug: "why-housing-becomes-financialized", duration: "14 min" }],
+  "seed-housing-public-good":                           [{ title: "Housing Supply 101", slug: "why-housing-becomes-financialized", duration: "12 min" }, { title: "Zoning and Land Use", slug: "why-cities-create-stress-or-freedom", duration: "10 min" }, { title: "Global Approaches to Affordability", slug: "housing-solutions", duration: "14 min" }],
   "seed-public-banks-for-housing-and-green-investment": [{ title: "How banks create money", slug: "how-banks-create-money", duration: "10 min" }, { title: "Why housing becomes financialized", slug: "why-housing-becomes-financialized", duration: "12 min" }],
   "seed-gdp-not-wellbeing":                             [{ title: "Why GDP is not the same as wellbeing", slug: "why-gdp-is-not-the-same-as-wellbeing", duration: "12 min" }, { title: "How doughnut economics works", slug: "how-doughnut-economics-puts-the-economy-inside-limits", duration: "10 min" }],
 };
@@ -267,11 +275,12 @@ function fmt(n: number) { return n >= 1000 ? (n / 1000).toFixed(1) + "k" : Strin
 function PostNode({
   post, allPosts, depth = 0, onReply,
 }: {
-  post: ThreadedPost; allPosts: ThreadedPost[]; depth?: number; onReply: (parentId: string, kind: PostKind, content: string) => void;
+  post: ThreadedPost; allPosts: ThreadedPost[]; depth?: number; onReply: (parentId: string, kind: PostKind, content: string) => Promise<boolean>;
 }) {
   const [showReply, setShowReply] = useState(false);
   const [replyKind, setReplyKind] = useState<PostKind>("evidence");
   const [replyText, setReplyText] = useState("");
+  const [replySubmitting, setReplySubmitting] = useState(false);
   const [upvotes, setUpvotes] = useState(post.upvotes);
   const [upvoted, setUpvoted] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -286,11 +295,13 @@ function PostNode({
     " · " +
     new Date(post.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
-  function submitReply(e: React.FormEvent) {
+  async function submitReply(e: React.FormEvent) {
     e.preventDefault();
-    if (!replyText.trim()) return;
-    onReply(post.id, replyKind, replyText);
-    setReplyText(""); setShowReply(false);
+    if (!replyText.trim() || replySubmitting) return;
+    setReplySubmitting(true);
+    const ok = await onReply(post.id, replyKind, replyText.trim());
+    setReplySubmitting(false);
+    if (ok) { setReplyText(""); setShowReply(false); }
   }
 
   return (
@@ -399,10 +410,10 @@ function PostNode({
               <div className="flex justify-end">
                 <button
                   className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
-                  disabled={!replyText.trim()}
+                  disabled={!replyText.trim() || replySubmitting}
                   type="submit"
                 >
-                  <Send className="h-3 w-3" />Post {KIND_META[replyKind].label}
+                  <Send className="h-3 w-3" />{replySubmitting ? "Posting..." : "Post " + KIND_META[replyKind].label}
                 </button>
               </div>
             </form>
@@ -429,6 +440,91 @@ export function DiscussionDetailClient({ thread }: { thread: SeededPublicThread 
   const [postKind, setPostKind]     = useState<PostKind>("comment");
   const [postText, setPostText]     = useState("");
   const [submitted, setSubmitted]   = useState(false);
+  const [posting, setPosting]       = useState(false);
+  const [userId, setUserId]         = useState<string | null>(null);
+  const [threadRowId, setThreadRowId] = useState<string | null>(null);
+  const [postError, setPostError]   = useState<string | null>(null);
+
+  // Sync this seeded/canonical discussion onto a real Supabase thread (keyed
+  // by threads.slug) so comments persist and are shared with other users.
+  useEffect(() => {
+    if (!hasSupabaseEnv) return;
+    let cancelled = false;
+    const supabase = createClient();
+
+    async function load() {
+      const { user } = await safeGetClientUser(supabase);
+      if (cancelled) return;
+      setUserId(user?.id ?? null);
+
+      // Only look up an existing thread row here -- viewing the page should
+      // never create one. A row is created lazily on the first real post.
+      const id = await getOrCreateSeededThreadId(supabase, thread, null);
+      if (cancelled || !id) return;
+
+      setThreadRowId(id);
+      const rows = await fetchSeededLivePosts(supabase, id);
+      if (cancelled) return;
+      setLocalPosts(rows.map((row) => ({
+        author_label: row.author_label,
+        content: row.content,
+        created_at: row.created_at,
+        id: row.id,
+        kind: (row.kind in KIND_META ? row.kind : "comment") as PostKind,
+        parentId: row.parentId,
+        proposalReference: null,
+        upvotes: 0,
+      })));
+    }
+
+    load();
+    return () => { cancelled = true; };
+  }, [thread]);
+
+  async function persistPost(kind: PostKind, content: string, parentId: string | null): Promise<SeededLivePost | null> {
+    if (!hasSupabaseEnv) {
+      setPostError("Comments aren't connected to a database in this environment.");
+      return null;
+    }
+    if (!userId) {
+      setPostError("Sign in to post a comment.");
+      return null;
+    }
+
+    const supabase = createClient();
+    let rowId = threadRowId;
+    if (!rowId) {
+      rowId = await getOrCreateSeededThreadId(supabase, thread, userId);
+      if (!rowId) {
+        setPostError("Couldn't start this discussion thread. Try again in a moment.");
+        return null;
+      }
+      setThreadRowId(rowId);
+    }
+
+    try {
+      const saved = await insertSeededPost(supabase, rowId, userId, kind, content, parentId);
+      setPostError(null);
+      return saved;
+    } catch (error) {
+      console.error("[discussion] Failed to post comment", error);
+      setPostError("Couldn't post your comment. Try again.");
+      return null;
+    }
+  }
+
+  function toThreadedPost(saved: SeededLivePost): ThreadedPost {
+    return {
+      author_label: saved.author_label,
+      content: saved.content,
+      created_at: saved.created_at,
+      id: saved.id,
+      kind: saved.kind as PostKind,
+      parentId: saved.parentId,
+      proposalReference: null,
+      upvotes: 0,
+    };
+  }
 
   const status      = SEEDED_STATUSES[thread.id] ?? "open";
   const statusMeta  = STATUS_META[status];
@@ -456,31 +552,30 @@ export function DiscussionDetailClient({ thread }: { thread: SeededPublicThread 
   const allQuestions = allPosts.filter(p => p.kind === "question");
   const allSyntheses = allPosts.filter(p => p.kind === "synthesis");
 
-  function handleReply(parentId: string, kind: PostKind, content: string) {
-    setLocalPosts(prev => [...prev, {
-      author_label: "You",
-      content,
-      created_at: new Date().toISOString(),
-      id: "local-" + Date.now(),
-      kind,
-      parentId,
-      upvotes: 0,
-    }]);
+  async function handleReply(parentId: string, kind: PostKind, content: string): Promise<boolean> {
+    const saved = await persistPost(kind, content, parentId);
+    if (!saved) return false;
+    setLocalPosts(prev => [...prev, toThreadedPost(saved)]);
+    return true;
   }
 
-  function handleTopPost(e: React.FormEvent) {
+  async function handleTopPost(e: React.FormEvent) {
     e.preventDefault();
-    if (!postText.trim()) return;
-    setLocalPosts(prev => [...prev, {
-      author_label: "You",
-      content: postText,
-      created_at: new Date().toISOString(),
-      id: "local-" + Date.now(),
-      kind: postKind,
-      parentId: null,
-      upvotes: 0,
-    }]);
-    setPostText(""); setSubmitted(true);
+    if (!postText.trim() || posting) return;
+
+    const content = postText.trim();
+    setPostText("");
+    setPosting(true);
+
+    const saved = await persistPost(postKind, content, null);
+    setPosting(false);
+    if (!saved) {
+      setPostText(content); // restore the draft so it is not lost
+      return;
+    }
+
+    setLocalPosts(prev => [...prev, toThreadedPost(saved)]);
+    setSubmitted(true);
     setTimeout(() => setSubmitted(false), 3000);
   }
 
@@ -806,6 +901,14 @@ export function DiscussionDetailClient({ thread }: { thread: SeededPublicThread 
           <form className="overflow-hidden rounded-[1.25rem] border border-[rgba(28,36,48,0.08)] bg-white" onSubmit={handleTopPost}>
             <div className="px-5 pt-4 pb-2">
               <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Reply to this thread</p>
+              {postError ? (
+                <p className="mt-2 text-xs font-medium text-rose-600">
+                  {postError}
+                  {!userId ? (
+                    <> <Link className="font-semibold underline" href="/auth">Sign in</Link></>
+                  ) : null}
+                </p>
+              ) : null}
               <textarea
                 className="mt-2 w-full resize-none bg-transparent text-sm leading-6 text-slate-800 placeholder-slate-400 outline-none"
                 onChange={e => setPostText(e.target.value)}
@@ -854,11 +957,13 @@ export function DiscussionDetailClient({ thread }: { thread: SeededPublicThread 
                       "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white transition",
                       submitted ? "bg-emerald-500" : "bg-primary hover:bg-primary/90 disabled:opacity-40",
                     )}
-                    disabled={!postText.trim() && !submitted}
+                    disabled={(!postText.trim() && !submitted) || posting}
                     type="submit"
                   >
                     {submitted ? (
                       <><CheckCircle2 className="h-4 w-4" />Posted</>
+                    ) : posting ? (
+                      <><Send className="h-4 w-4" />Posting...</>
                     ) : (
                       <><Send className="h-4 w-4" />Post contribution</>
                     )}

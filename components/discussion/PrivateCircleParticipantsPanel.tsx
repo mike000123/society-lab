@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { Database } from "@/lib/database.types";
 import { LEARNING_TRACKS } from "@/lib/tracks/config";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, safeGetClientUser } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/public-env";
 import { cn } from "@/lib/utils";
 
@@ -101,9 +101,7 @@ export function PrivateCircleParticipantsPanel({ threadId }: { threadId?: string
       setLoading(true);
       setError(null);
 
-      const {
-        data: { user },
-      } = await activeSupabase.auth.getUser();
+      const { user } = await safeGetClientUser(activeSupabase);
 
       if (cancelled) return;
 

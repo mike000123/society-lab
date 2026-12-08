@@ -6,7 +6,7 @@ import { ArrowRight, Check, Clock3, Loader2, MessageSquare, Users, X } from "luc
 
 import { Button } from "@/components/ui/button";
 import type { Database } from "@/lib/database.types";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, safeGetClientUser } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/public-env";
 import { cn } from "@/lib/utils";
 
@@ -45,9 +45,7 @@ export function PrivateCirclesPanel({ selectedThreadId }: { selectedThreadId?: s
       setLoading(true);
       setError(null);
 
-      const {
-        data: { user },
-      } = await activeSupabase.auth.getUser();
+      const { user } = await safeGetClientUser(activeSupabase);
 
       if (cancelled) return;
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, BookOpenText, ClipboardCheck, Clock3, Home, Layers3, Leaf, Play, Scale, ShieldCheck, Sparkles, TimerReset } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import type { LearningModule , ResolvedLearningModule} from "@/lib/learn/modules";
+import type { ResolvedLearningModule } from "@/lib/learn/modules";
 import { cn } from "@/lib/utils";
 
 import { extractFirstSentence, getLessonPromise, getLessonTakeaway, lessonAccentClasses } from "@/components/learn/lesson-theme";
@@ -34,6 +34,7 @@ export function LessonHero({
   const timelineTakeaway = extractFirstSentence(module.systemBug.summary) || takeaway;
   const timelineImagePosition =
     module.slug === "how-the-us-rewrites-the-rules-of-money" ? "object-[49%_center]" : "object-[58%_center]";
+  const isUSGovernmentProcessLesson = processMode && module.slug === "how-the-us-government-makes-decisions";
   const comparisonFooterIcons = [Scale, Home, ShieldCheck, Leaf, TimerReset, Sparkles];
   const comparisonFooterLabels = module.betterMetrics.slice(0, 6);
   const hasSimulator = hasLessonSimulator(module);
@@ -46,17 +47,17 @@ export function LessonHero({
   return (
     <section className="relative overflow-hidden rounded-[2.6rem] border border-[rgba(28,36,48,0.08)] bg-white shadow-[0_30px_70px_rgba(28,36,48,0.06)] xl:mr-[calc(50%-50vw)] xl:rounded-r-none xl:border-r-0">
       <div
-        className={cn(
-          "relative px-6 py-5 sm:px-8 sm:py-6",
-          timelineMode
-            ? "min-h-[18.25rem] lg:min-h-[18.25rem] lg:px-8 lg:py-6 xl:min-h-[19.6rem] xl:px-9 xl:py-6"
-            : comparisonMode
-              ? "min-h-[18.25rem] lg:min-h-[18.25rem] lg:px-8 lg:py-6 xl:min-h-[19.8rem] xl:px-9 xl:py-6"
-              : processMode
+          className={cn(
+            "relative px-6 py-5 sm:px-8 sm:py-6",
+            timelineMode
+              ? "min-h-[18.25rem] lg:min-h-[18.25rem] lg:px-8 lg:py-6 xl:min-h-[19.6rem] xl:px-9 xl:py-6"
+              : comparisonMode
                 ? "min-h-[18.25rem] lg:min-h-[18.25rem] lg:px-8 lg:py-6 xl:min-h-[19.8rem] xl:px-9 xl:py-6"
-            : "min-h-[17.75rem] lg:min-h-[17.75rem] lg:px-8 lg:py-6 xl:min-h-[19.2rem] xl:px-9 xl:py-6",
-        )}
-      >
+                : processMode
+                  ? "min-h-[18.25rem] lg:min-h-[18.25rem] lg:px-8 lg:py-6 xl:min-h-[19.8rem] xl:px-9 xl:py-6"
+                  : "min-h-[17.75rem] lg:min-h-[17.75rem] lg:px-8 lg:py-6 xl:min-h-[19.2rem] xl:px-9 xl:py-6",
+          )}
+        >
         <div
           className={cn(
             "relative z-10 flex min-h-full flex-col justify-center",
@@ -198,7 +199,15 @@ export function LessonHero({
             alt={module.title}
             className={cn(
               "object-cover",
-              timelineMode ? timelineImagePosition : comparisonMode ? "object-[66%_center]" : processMode ? "object-[66%_center]" : "object-[72%_center]",
+              timelineMode
+                ? timelineImagePosition
+                : comparisonMode
+                  ? "object-[66%_center]"
+                  : isUSGovernmentProcessLesson
+                    ? "object-center"
+                    : processMode
+                      ? "object-[66%_center]"
+                      : "object-[72%_center]",
             )}
             fill
             priority={false}
@@ -233,17 +242,16 @@ export function LessonHero({
                 const Icon = comparisonFooterIcons[index % comparisonFooterIcons.length];
                 return (
                   <span
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/16 bg-white/8 px-2.5 py-1 text-[10px] font-medium tracking-[0.08em]"
-                    key={metric.label}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {metric.label}
-                  </span>
-                );
-              })}
-            </div>
-          ) : null}
-        </div>
+                    key={`${metric.label}-${index}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/16 bg-white/8 px-2.5 py-1 text-[10px] font-medium text-white/80">
+                      <Icon className="h-3 w-3" />
+                      {metric.label}
+                    </span>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
       </div>
     </section>
   );

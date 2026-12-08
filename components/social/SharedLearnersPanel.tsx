@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import type { Database } from "@/lib/database.types";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, safeGetClientUser } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/public-env";
 import { cn } from "@/lib/utils";
 
@@ -89,9 +89,7 @@ export function SharedLearnersPanel({
       setLoading(true);
       setError(null);
 
-      const {
-        data: { user },
-      } = await activeSupabase.auth.getUser();
+      const { user } = await safeGetClientUser(activeSupabase);
 
       if (cancelled) return;
 

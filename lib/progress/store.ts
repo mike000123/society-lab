@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { Database } from "@/lib/database.types";
-import { createClient as createSupabaseClient } from "@/lib/supabase/client";
+import {
+  createClient as createSupabaseClient,
+  safeGetClientUser,
+} from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/public-env";
 
 const STORAGE_KEY = "society_lab_progress_v1";
@@ -209,10 +212,10 @@ export function useProgress() {
     let cancelled = false;
 
     async function resolveSession() {
-      const { data } = await activeSupabase.auth.getUser();
+      const { user } = await safeGetClientUser(activeSupabase);
       if (cancelled) return;
 
-      const activeUserId = data.user?.id ?? null;
+      const activeUserId = user?.id ?? null;
       setUserId(activeUserId);
 
       if (activeUserId) {

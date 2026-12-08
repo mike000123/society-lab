@@ -9,10 +9,12 @@ const TRACK_FALLBACK_ART: Record<string, string> = {
 };
 
 const HERO_PRIMARY_OVERRIDES: Record<string, string> = {
+  "how-the-us-government-makes-decisions": "/atlas/simulators/us-decision-making.png",
   "how-the-us-rewrites-the-rules-of-money": "/atlas/modules/how-the-us-rewrites-the-rules-of-money2.png",
 };
 
 const HERO_SUPPORT_OVERRIDES: Record<string, string> = {
+  "how-the-us-government-makes-decisions": "/atlas/modules/how-the-us-government-makes-decisions.png",
   "how-the-us-rewrites-the-rules-of-money": "/atlas/modules/how-the-us-rewrites-the-rules-of-money.png",
 };
 
@@ -61,14 +63,16 @@ export function getLessonSupportImage(slug: string, fallback: string) {
     path.join(process.cwd(), "public", "images", "learn", slug, "support.webp"),
     path.join(process.cwd(), "public", "images", "learn", slug, "support.png"),
     path.join(process.cwd(), "public", "atlas", "modules", `${slug}2.png`),
-    path.join(process.cwd(), "public", "atlas", `${slug}2.png`),
+    path.join(process.cwd(), "public", "atlas", "modules", `${slug}.png`),
   ];
 
-  for (const candidate of candidates) {
-    if (existsSync(candidate)) {
-      return publicCandidateToWebPath(candidate) ?? fallback;
+  const found = candidates.find((p) => {
+    try {
+      return require("fs").existsSync(p);
+    } catch {
+      return false;
     }
-  }
+  });
 
-  return fallback;
+  return found ? `/images/learn/${slug}/support.webp` : `/atlas/modules/${slug}.png`;
 }
